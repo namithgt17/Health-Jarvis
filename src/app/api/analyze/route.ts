@@ -7,6 +7,8 @@ import {
 import { fetchMedlineLink } from "@/lib/medline";
 import { SAMPLE_REPORTS } from "@/lib/samples";
 import { AnalysisResult } from "@/lib/types";
+import { toNebiusTelemetryJson } from "../../../../ts/badge-helper";
+import { completeWithNebius, hasNebiusConfig } from "../../../../ts/nebius";
 
 const SYSTEM_PROMPT = `You are Health Jarvis, an AI medical report simplifier.
 Analyze the provided health/lab report and return ONLY valid JSON matching this exact TypeScript shape:
@@ -102,7 +104,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!process.env.OPENROUTER_API_KEY) {
+    if (!hasNebiusConfig() && !process.env.OPENROUTER_API_KEY) {
       return NextResponse.json(pickFallback(rawText));
     }
 
@@ -117,10 +119,28 @@ export async function POST(req: NextRequest) {
     if (filePart) content.push(filePart);
     if (rawText) content.push({ type: "text", text: `Report text:\n${rawText}` });
 
-    const parsed = await callNemotronJson<AnalysisResult>({
-      model: NEMOTRON_VISION_MODEL,
-      content,
-    });
+    let parsed: AnalysisResult;
+    let telemetry = null;
+
+    if (hasNebiusConfig()) {
+      const nebiusRes = await completeWithNebius(content, {
+        temperature: 0.2,
+        maxTokens: 1800,
+        timeoutMs: 30000,
+        responseFormatJson: true,
+      });
+      const cleaned = nebiusRes.text
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      parsed = JSON.parse(cleaned) as AnalysisResult;
+      telemetry = toNebiusTelemetryJson(nebiusRes.telemetry);
+    } else {
+      parsed = await callNemotronJson<AnalysisResult>({
+        model: NEMOTRON_VISION_MODEL,
+        content,
+      });
+    }
 
     const enrichedBiomarkers = await Promise.all(
       (parsed.biomarkers || []).map(async (b) => ({
@@ -132,6 +152,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ...parsed,
       biomarkers: enrichedBiomarkers,
+      telemetry,
       isDemoFallback: false,
     });
   } catch (error) {

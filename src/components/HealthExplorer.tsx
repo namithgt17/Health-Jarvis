@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Apple, BookOpen, Loader2, Pill, Search } from "lucide-react";
+import { Apple, ArrowRight, BookOpen, Loader2, Pill, Search } from "lucide-react";
+import { NihLogo, OpenFdaLogo, UsdaLogo } from "@/components/BrandLogos";
 import type {
   ConditionMatch,
   DrugInfo,
@@ -12,25 +13,28 @@ type LookupTab = "drug" | "condition" | "food";
 
 const TAB_CONFIG: Record<
   LookupTab,
-  { label: string; placeholder: string; examples: string[]; source: string }
+  { label: string; placeholder: string; examples: string[]; source: string; dot: string }
 > = {
   drug: {
     label: "Medications",
     placeholder: "Search a medicine (e.g. Metformin, Atorvastatin)...",
     examples: ["Metformin", "Atorvastatin", "Ibuprofen"],
-    source: "openFDA + NIH RxNorm",
+    source: "OPENFDA + NIH RXNORM",
+    dot: "bg-[#ffc400]",
   },
   condition: {
     label: "Conditions",
     placeholder: "Search a condition (e.g. Anemia, Prediabetes)...",
     examples: ["Anemia", "Prediabetes", "Hypertension"],
-    source: "NIH ClinicalTables (ICD-10)",
+    source: "NIH CLINICALTABLES (ICD-10)",
+    dot: "bg-[#b78be7]",
   },
   food: {
-    label: "Food & Nutrients",
+    label: "Nutrition",
     placeholder: "Search a food for diet planning (e.g. Spinach, Oats)...",
     examples: ["Spinach", "Oats", "Salmon"],
-    source: "USDA FoodData Central",
+    source: "USDA FOODDATA CENTRAL",
+    dot: "bg-[#45b44d]",
   },
 };
 
@@ -88,24 +92,27 @@ export default function HealthExplorer() {
   const config = TAB_CONFIG[tab];
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold">
-            Medical &amp; Nutrition Lookup
+    <section id="lookup" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#d8d5d0] bg-white px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#5c5854]">
+            <span className={`h-[5px] w-[5px] rounded-[1px] ${config.dot}`} />
+            {config.source}
+          </div>
+          <h2 className="text-3xl font-normal tracking-[-0.035em] text-[#1d1916] sm:text-[40px] sm:leading-[1.1]">
+            Medical &amp; nutrition intelligence.{" "}
+            <span className="text-[#89857f]">Verify every term live.</span>
           </h2>
-          <p className="text-xs text-slate-500">
-            Live verified data from {config.source}
-          </p>
         </div>
-        <div className="flex gap-1.5 rounded-xl bg-slate-100 p-1">
+
+        <div className="flex gap-1 rounded-[8px] border border-[#e7e2df] bg-[#f7f6f5] p-1">
           <button
             type="button"
             onClick={() => switchTab("drug")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em] transition ${
               tab === "drug"
-                ? "bg-white text-teal-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-[#1d1916] span-card-shadow"
+                : "text-[#5c5854] hover:text-[#1d1916]"
             }`}
           >
             <Pill className="h-3.5 w-3.5" />
@@ -114,10 +121,10 @@ export default function HealthExplorer() {
           <button
             type="button"
             onClick={() => switchTab("condition")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em] transition ${
               tab === "condition"
-                ? "bg-white text-teal-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-[#1d1916] span-card-shadow"
+                : "text-[#5c5854] hover:text-[#1d1916]"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -126,10 +133,10 @@ export default function HealthExplorer() {
           <button
             type="button"
             onClick={() => switchTab("food")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em] transition ${
               tab === "food"
-                ? "bg-white text-teal-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-white text-[#1d1916] span-card-shadow"
+                : "text-[#5c5854] hover:text-[#1d1916]"
             }`}
           >
             <Apple className="h-3.5 w-3.5" />
@@ -138,141 +145,181 @@ export default function HealthExplorer() {
         </div>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          runSearch();
-        }}
-        className="flex gap-2"
-      >
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={config.placeholder}
-          className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
-        />
-        <button
-          type="submit"
-          disabled={loading || !query.trim()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+      <div className="rounded-xl bg-white p-6 span-shell-shadow space-y-4 transition-all duration-300">
+        <div className="flex items-center gap-2 border-b border-[#eeedeb] pb-3 font-mono text-[11px] uppercase tracking-[0.05em] text-[#5c5854]">
+          {tab === "drug" && <OpenFdaLogo className="h-4 w-4 text-[#0f766e]" />}
+          {tab === "condition" && <NihLogo className="h-4 w-4 text-[#1d5bbf]" />}
+          {tab === "food" && <UsdaLogo className="h-4 w-4 text-[#39873d]" />}
+          <span>Active Data Source: {config.source}</span>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runSearch();
+          }}
+          className="flex flex-col gap-2 sm:flex-row"
         >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Search className="h-4 w-4" />
-          )}
-          Search
-        </button>
-      </form>
-
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-slate-500">Try:</span>
-        {config.examples.map((ex) => (
-          <button
-            key={ex}
-            type="button"
-            onClick={() => {
-              setQuery(ex);
-              runSearch(ex, tab);
-            }}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
-          >
-            {ex}
-          </button>
-        ))}
-      </div>
-
-      {error && (
-        <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
-
-      {!loading && hasSearched && tab === "drug" && (
-        drugResult ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-bold text-slate-900">
-                {drugResult.brandName}{" "}
-                <span className="font-normal text-slate-500">
-                  ({drugResult.genericName})
-                </span>
-              </h3>
-              {drugResult.rxcui && (
-                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">
-                  RxCUI: {drugResult.rxcui}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-700">
-              <strong>Purpose:</strong> {drugResult.purpose}
-            </p>
-            <p className="text-xs text-slate-700">
-              <strong>Warnings:</strong> {drugResult.warnings}
-            </p>
-            <p className="text-xs text-slate-700">
-              <strong>Possible Side Effects:</strong>{" "}
-              {drugResult.adverseReactions}
-            </p>
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#89857f]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={config.placeholder}
+              className="w-full rounded-[6px] border border-[#d9d3cd] bg-[#fcfbfa] py-2.5 pl-10 pr-3.5 text-sm text-[#1d1916] placeholder:text-[#89857f] outline-none focus:border-[#1d1916] focus:bg-white"
+            />
           </div>
-        ) : (
-          <p className="text-sm text-slate-500">
-            No FDA label found for that medication. Try a common brand or generic name.
-          </p>
-        )
-      )}
+          <button
+            type="submit"
+            disabled={loading || !query.trim()}
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[6px] bg-[#ffc400] px-4 font-mono text-xs font-medium uppercase tracking-[0.04em] text-[#1d1916] transition hover:bg-[#f4ca31] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <>
+                Lookup
+                <ArrowRight className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
+        </form>
 
-      {!loading && hasSearched && tab === "condition" && (
-        conditionResults.length > 0 ? (
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-slate-50">
-            {conditionResults.map((c, i) => (
-              <li
-                key={i}
-                className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm"
-              >
-                <span className="font-medium text-slate-800">{c.name}</span>
-                {c.icd10Code && (
-                  <span className="rounded-md bg-white px-2 py-0.5 text-xs font-mono text-slate-600 border border-slate-200">
-                    ICD-10: {c.icd10Code}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-[#89857f]">
+            Quick queries:
+          </span>
+          {config.examples.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => {
+                setQuery(ex);
+                runSearch(ex, tab);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e7e2df] bg-[#f7f6f5] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.03em] text-[#322e2b] transition hover:border-[#cdc8c3] hover:bg-[#f2efeb]"
+            >
+              <span className={`h-[4px] w-[4px] rounded-[1px] ${config.dot}`} />
+              {ex}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <p className="rounded-[6px] border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+            {error}
+          </p>
+        )}
+
+        {!loading && hasSearched && tab === "drug" && (
+          drugResult ? (
+            <div className="rounded-lg border border-[#eeedeb] bg-[#f7f6f5] p-5 space-y-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-medium tracking-[-0.02em] text-[#1d1916]">
+                    {drugResult.brandName}
+                  </h3>
+                  <p className="font-mono text-xs uppercase text-[#706a64]">
+                    {drugResult.genericName}
+                  </p>
+                </div>
+                {drugResult.rxcui && (
+                  <span className="rounded-[4px] bg-[#d2c1ea]/40 px-2.5 py-1 font-mono text-[11px] font-medium uppercase text-[#3e2257]">
+                    RXCUI: {drugResult.rxcui}
                   </span>
                 )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-slate-500">No matching conditions found.</p>
-        )
-      )}
-
-      {!loading && hasSearched && tab === "food" && (
-        foodResults.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {foodResults.map((f, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2"
-              >
-                <p className="text-sm font-semibold text-slate-900">
-                  {f.description}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {f.nutrients.map((n, j) => (
-                    <span
-                      key={j}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs text-slate-700"
-                    >
-                      {n.name.split(",")[0]}: {n.amount} {n.unit}
-                    </span>
-                  ))}
+              </div>
+              <div className="grid gap-3 pt-1 sm:grid-cols-3">
+                <div className="rounded-md border border-[#eeedeb] bg-white p-3">
+                  <p className="mb-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#706a64]">
+                    Purpose
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#322e2b]">
+                    {drugResult.purpose}
+                  </p>
+                </div>
+                <div className="rounded-md border border-[#eeedeb] bg-white p-3">
+                  <p className="mb-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#755a00]">
+                    Warnings
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#322e2b]">
+                    {drugResult.warnings}
+                  </p>
+                </div>
+                <div className="rounded-md border border-[#eeedeb] bg-white p-3">
+                  <p className="mb-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-[#706a64]">
+                    Side Effects
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#322e2b]">
+                    {drugResult.adverseReactions}
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-500">No USDA food items found.</p>
-        )
-      )}
+            </div>
+          ) : (
+            <p className="text-sm text-[#5c5854]">
+              No FDA label found for that medication. Try a common brand or generic name.
+            </p>
+          )
+        )}
+
+        {!loading && hasSearched && tab === "condition" && (
+          conditionResults.length > 0 ? (
+            <div className="divide-y divide-[#eeedeb] rounded-lg border border-[#eeedeb] bg-[#f7f6f5]">
+              {conditionResults.map((c, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-[5px] w-[5px] rounded-[1px] bg-[#b78be7]" />
+                    <span className="font-medium text-[#1d1916]">{c.name}</span>
+                  </div>
+                  {c.icd10Code && (
+                    <span className="rounded-[4px] border border-[#d8d5d0] bg-white px-2 py-0.5 font-mono text-[11px] text-[#504b46]">
+                      ICD-10 · {c.icd10Code}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-[#5c5854]">No matching conditions found.</p>
+          )
+        )}
+
+        {!loading && hasSearched && tab === "food" && (
+          foodResults.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {foodResults.map((f, i) => (
+                <div
+                  key={i}
+                  className="rounded-lg border border-[#eeedeb] bg-[#f7f6f5] p-4 space-y-2.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="h-[5px] w-[5px] rounded-[1px] bg-[#45b44d]" />
+                    <p className="text-sm font-medium text-[#1d1916]">
+                      {f.description}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {f.nutrients.map((n, j) => (
+                      <span
+                        key={j}
+                        className="rounded-[4px] border border-[#e7e2df] bg-white px-2 py-0.5 font-mono text-[11px] text-[#322e2b]"
+                      >
+                        {n.name.split(",")[0]}: {n.amount} {n.unit}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-[#5c5854]">No USDA food items found.</p>
+          )
+        )}
+      </div>
     </section>
   );
 }

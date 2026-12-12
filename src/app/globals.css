@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fcfbfa;
+  --foreground: #1d1916;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #fcfbfa;
+  color: #1d1916;
+  font-family: var(--font-sans), "Inter", system-ui, sans-serif;
+}
+
+.span-dot-grid {
+  background-image: radial-gradient(rgba(29, 25, 22, 0.085) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.span-shell-shadow {
+  box-shadow:
+    inset 0 -1px 1px 0 #ffffff,
+    0 12px 24px rgba(29, 25, 22, 0.04),
+    0 6px 12px rgba(29, 25, 22, 0.04),
+    0 3px 6px rgba(29, 25, 22, 0.04),
+    0 2px 4px rgba(29, 25, 22, 0.04),
+    0 1px 2px -1px rgba(29, 25, 22, 0.04),
+    0 0 0 0.5px rgba(29, 25, 22, 0.16);
+}
+
+.span-card-shadow {
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    0 0 0 0.5px rgba(29, 25, 22, 0.14),
+    0 1px 4px rgba(29, 25, 22, 0.04),
+    0 6px 12px rgba(29, 25, 22, 0.03);
+}
+
+.span-card-shadow:hover {
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    0 0 0 0.5px rgba(29, 25, 22, 0.24),
+    0 8px 20px rgba(29, 25, 22, 0.06),
+    0 16px 32px rgba(29, 25, 22, 0.04);
+}
+
+.span-tick-line {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(29, 25, 22, 0.18) 0 1px,
+    transparent 1px 8px
+  );
+  height: 10px;
+}
+
+/* Seamless, zero-seam thermal transition from #fcfbfa -> #010101 */
+.span-thermal-seamless {
+  background: linear-gradient(
+    180deg,
+    #fcfbfa 0%,
+    #faf8f5 14%,
+    #f9ebbd 28%,
+    #ffd54f 42%,
+    #ff9e3d 56%,
+    #d95f2a 69%,
+    #6b2728 82%,
+    #240d0e 92%,
+    #010101 100%
+  );
+}
+
+@keyframes floatPixel {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-7px) scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes thermalPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scaleX(1.06);
+  }
+}
+
+.animate-pixel-float {
+  animation: floatPixel 4.5s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-thermal-glow {
+  animation: thermalPulse 6s ease-in-out infinite;
 }
