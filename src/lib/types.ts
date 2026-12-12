@@ -1,5 +1,3 @@
-import type { NebiusTelemetryJson } from "../../ts/badge-helper";
-
 export type BiomarkerStatus = "normal" | "borderline" | "high" | "low";
 
 export interface Biomarker {
@@ -18,7 +16,6 @@ export interface AnalysisResult {
   biomarkers: Biomarker[];
   questionsForDoctor: string[];
   urgentFlags: string[];
-  telemetry?: NebiusTelemetryJson | null;
   isDemoFallback?: boolean;
   fallbackReason?: string;
 }

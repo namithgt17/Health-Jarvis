@@ -24,7 +24,6 @@ import {
   UsdaLogo,
 } from "@/components/BrandLogos";
 import HealthExplorer from "@/components/HealthExplorer";
-import { NebiusModelBadge } from "../../ts/NebiusModelBadge";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import { SAMPLE_REPORTS } from "@/lib/samples";
 import { AnalysisResult, BiomarkerStatus } from "@/lib/types";
@@ -494,12 +493,9 @@ export default function Home() {
             <div className="rounded-xl bg-[#000000] p-6 text-white transition-all duration-300 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
                 <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center gap-2 rounded-[5px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#ffc400]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Simplified Report
-                    </div>
-                    <NebiusModelBadge telemetry={result.telemetry} />
+                  <div className="inline-flex items-center gap-2 rounded-[5px] border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#ffc400]">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Simplified Report
                   </div>
                   <h2 className="text-2xl font-normal tracking-[-0.03em] text-white sm:text-4xl">
                     {result.reportTitle}
